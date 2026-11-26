@@ -1,4 +1,4 @@
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum Token {
     CompOp(ComparisonOperator),
     BinaryOperator(char),
@@ -16,7 +16,7 @@ pub enum Token {
     Let,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum ComparisonOperator {
     LessThan,
     GreaterThan,
