@@ -9,6 +9,11 @@ pub enum LiteralValue {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct Program {
+    pub body: Vec<Stmt>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub enum Stmt {
     Expr(Expr),
 }
