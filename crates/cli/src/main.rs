@@ -1,4 +1,8 @@
-use std::io::{Write, stdin, stdout};
+use lexer::tokenize;
+use std::{
+    io::{Write, stdin, stdout},
+    process::exit,
+};
 
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
@@ -19,10 +23,17 @@ fn main() {
             let source_code =
                 std::fs::read_to_string(source_file).expect("Failed to read source file");
 
-            // let tokens = tokenize(&source_code);
-            // for token in tokens {
-            //     println!("{token}");
-            // }
+            let tokens = match tokenize(&source_code) {
+                Ok(toks) => toks,
+                Err(error) => {
+                    println!("{error}");
+                    exit(65)
+                }
+            };
+            
+            for token in tokens {
+                println!("{token}");
+            }
         }
         "repl" => {
             println!("Welcome to Azurite REPL!");
