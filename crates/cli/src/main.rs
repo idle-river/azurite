@@ -7,7 +7,7 @@ use std::{
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
 
-    if args.len() < 1 {
+    if args.is_empty() {
         eprintln!("Usage: azurite <command> [args]");
         std::process::exit(1);
     }

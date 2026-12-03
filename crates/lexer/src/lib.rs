@@ -39,6 +39,7 @@ pub enum TokenType {
     EOF,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Token {
     pub kind: TokenType,
     pub line: u16,
