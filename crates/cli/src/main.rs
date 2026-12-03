@@ -1,4 +1,4 @@
-use lexer::tokenize;
+use lexer::{TokenType, tokenize};
 use std::{
     io::{Write, stdin, stdout},
     process::exit,
@@ -30,7 +30,7 @@ fn main() {
                     exit(65)
                 }
             };
-            
+
             for token in tokens {
                 println!("{token}");
             }
@@ -51,13 +51,16 @@ fn main() {
                     break;
                 }
 
-                // let tokens = tokenize(trimmed);
-                // for token in tokens {
-                //     if token == Token::EOF {
-                //         continue;
-                //     }
-                //     println!("{token}");
-                // }
+                let tokens = tokenize(trimmed).unwrap_or_else(|error| {
+                    println!("{error}");
+                    vec![]
+                });
+                for token in tokens {
+                    if token.kind == TokenType::EOF {
+                        continue;
+                    }
+                    println!("{token}");
+                }
             }
         }
         _ => {

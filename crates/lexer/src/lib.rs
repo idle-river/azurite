@@ -1,7 +1,8 @@
 pub mod error;
 use error::LexerError;
 
-pub enum Token {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TokenType {
     // Single Char
     LeftParen,
     RightParen,
@@ -11,6 +12,8 @@ pub enum Token {
     Dot,
     Semicolon,
     BinaryOp(char),
+    Equals,
+    Bang,
 
     // Two Character
     CompOp(String),
@@ -36,41 +39,54 @@ pub enum Token {
     EOF,
 }
 
-impl std::fmt::Display for Token {
+pub struct Token {
+    pub kind: TokenType,
+    pub line: u16,
+}
+
+impl std::fmt::Display for TokenType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Token::EOF => write!(f, "EOF"),
-            Token::LeftParen => write!(f, "("),
-            Token::RightParen => write!(f, ")"),
-            Token::LeftBrace => write!(f, "{{"),
-            Token::RightBrace => write!(f, "}}"),
-            Token::Comma => write!(f, ","),
-            Token::Dot => write!(f, "."),
-            Token::Semicolon => write!(f, ";"),
-            Token::BinaryOp(op) => write!(f, "BinaryOp({op})"),
-            Token::CompOp(op) => write!(f, "CompOp({op})"),
-            Token::Identifier(name) => write!(f, "Identifier({name})"),
-            Token::StrLiteral(s) => write!(f, "StrLiteral({s})"),
-            Token::Number(n) => write!(f, "Number({n})"),
+            TokenType::EOF => write!(f, "EOF"),
+            TokenType::LeftParen => write!(f, "("),
+            TokenType::RightParen => write!(f, ")"),
+            TokenType::LeftBrace => write!(f, "{{"),
+            TokenType::RightBrace => write!(f, "}}"),
+            TokenType::Comma => write!(f, ","),
+            TokenType::Dot => write!(f, "."),
+            TokenType::Semicolon => write!(f, ";"),
+            TokenType::Equals => write!(f, "="),
+            TokenType::Bang => write!(f, "!"),
+            TokenType::BinaryOp(op) => write!(f, "BinaryOp({op})"),
+            TokenType::CompOp(op) => write!(f, "CompOp({op})"),
+            TokenType::Identifier(name) => write!(f, "Identifier({name})"),
+            TokenType::StrLiteral(s) => write!(f, "StrLiteral({s})"),
+            TokenType::Number(n) => write!(f, "Number({n})"),
 
             // Keywords
-            Token::Class => write!(f, "class"),
-            Token::Else => write!(f, "else"),
-            Token::For => write!(f, "for"),
-            Token::If => write!(f, "if"),
-            Token::Or => write!(f, "or"),
-            Token::Return => write!(f, "return"),
-            Token::Super => write!(f, "super"),
-            Token::This => write!(f, "this"),
-            Token::Let => write!(f, "let"),
-            Token::While => write!(f, "while"),
+            TokenType::Class => write!(f, "class"),
+            TokenType::Else => write!(f, "else"),
+            TokenType::For => write!(f, "for"),
+            TokenType::If => write!(f, "if"),
+            TokenType::Or => write!(f, "or"),
+            TokenType::Return => write!(f, "return"),
+            TokenType::Super => write!(f, "super"),
+            TokenType::This => write!(f, "this"),
+            TokenType::Let => write!(f, "let"),
+            TokenType::While => write!(f, "while"),
         }
+    }
+}
+
+impl std::fmt::Display for Token {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[line {}] {}", self.line, self.kind)
     }
 }
 
 pub fn tokenize(src: &str) -> Result<Vec<Token>, LexerError> {
     let mut chars = src.chars().peekable();
-    let mut current_line = 0u16;
+    let mut current_line = 1u16;
     let mut tokens = vec![];
 
     while let Some(tok) = chars.next() {
@@ -82,29 +98,49 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexerError> {
                         // Skip the rest of the line
                         while let Some(&next) = chars.peek() {
                             if next == '\n' {
-                                current_line += 1;
                                 break;
                             }
                             chars.next();
                         }
+                        continue;
+                    } else {
+                        TokenType::BinaryOp(tok)
                     }
-                    continue;
+                } else {
+                    TokenType::BinaryOp(tok)
                 }
-
-                Token::BinaryOp(tok)
             }
 
             // Single Character Tokens
-            '(' => Token::LeftParen,
-            ')' => Token::RightParen,
-            '{' => Token::LeftBrace,
-            '}' => Token::RightBrace,
-            ',' => Token::Comma,
-            '.' => Token::Dot,
-            ';' => Token::Semicolon,
+            '(' => TokenType::LeftParen,
+            ')' => TokenType::RightParen,
+            '{' => TokenType::LeftBrace,
+            '}' => TokenType::RightBrace,
+            ',' => TokenType::Comma,
+            '.' => TokenType::Dot,
+            ';' => TokenType::Semicolon,
+            '=' => TokenType::Equals,
 
             // Binary Operators
-            '+' | '-' | '*' => Token::BinaryOp(tok),
+            '+' | '-' | '*' => TokenType::BinaryOp(tok),
+
+            // Two Character Operators
+            '!' | '<' | '>' => {
+                if let Some(&next) = chars.peek() {
+                    if next == '=' {
+                        chars.next();
+                        TokenType::CompOp(format!("{}=", tok))
+                    } else {
+                        TokenType::Bang
+                    }
+                } else {
+                    if tok == '!' {
+                        TokenType::Bang
+                    } else {
+                        TokenType::CompOp(tok.to_string())
+                    }
+                }
+            }
 
             // Functional
             c if c.is_whitespace() => {
@@ -116,6 +152,7 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexerError> {
             }
             c if c.is_ascii_digit() => {
                 let mut number = String::new();
+                number.push(c);
 
                 while let Some(&next) = chars.peek() {
                     if next.is_ascii_digit() {
@@ -126,7 +163,7 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexerError> {
                     }
                 }
 
-                Token::Number(number)
+                TokenType::Number(number)
             }
             c if c.is_ascii_alphabetic() || c == '_' => {
                 let mut identifier = String::new();
@@ -144,29 +181,35 @@ pub fn tokenize(src: &str) -> Result<Vec<Token>, LexerError> {
                 match_ident(identifier)
             }
 
-            _ => return Err(LexerError::IllegalToken(tok.to_owned(), current_line)),
+            _ => return Err(LexerError::IllegalToken(tok, current_line)),
         };
 
-        tokens.push(token);
+        tokens.push(Token {
+            kind: token,
+            line: current_line,
+        });
     }
 
-    tokens.push(Token::EOF);
+    tokens.push(Token {
+        kind: TokenType::EOF,
+        line: current_line,
+    });
 
     Ok(tokens)
 }
 
-fn match_ident(ident: String) -> Token {
+fn match_ident(ident: String) -> TokenType {
     match ident.as_str() {
-        "class" => Token::Class,
-        "else" => Token::Else,
-        "for" => Token::For,
-        "if" => Token::If,
-        "or" => Token::Or,
-        "return" => Token::Return,
-        "super" => Token::Super,
-        "this" => Token::This,
-        "let" => Token::Let,
-        "while" => Token::While,
-        _ => Token::Identifier(ident),
+        "class" => TokenType::Class,
+        "else" => TokenType::Else,
+        "for" => TokenType::For,
+        "if" => TokenType::If,
+        "or" => TokenType::Or,
+        "return" => TokenType::Return,
+        "super" => TokenType::Super,
+        "this" => TokenType::This,
+        "let" => TokenType::Let,
+        "while" => TokenType::While,
+        _ => TokenType::Identifier(ident),
     }
 }
