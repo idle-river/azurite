@@ -14,16 +14,17 @@ name = "cli"
 version = "0.1.0"
 dependencies = [
  "lexer",
-]
-
-[[package]]
-name = "interpreter"
-version = "0.1.0"
-dependencies = [
- "ast",
- "lexer",
+ "parser",
 ]
 
 [[package]]
 name = "lexer"
 version = "0.1.0"
+
+[[package]]
+name = "parser"
+version = "0.1.0"
+dependencies = [
+ "ast",
+ "lexer",
+]
