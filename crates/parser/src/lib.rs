@@ -36,7 +36,7 @@ impl Parser {
     }
 
     fn not_eof(&mut self) -> bool {
-        if let Some(token) = self.tokens.peek() {
+        if let Some(token) = self.peek() {
             !matches!(token.kind, TokenType::EOF)
         } else {
             false
@@ -68,7 +68,7 @@ impl Parser {
     }
 
     fn primary_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
-        let token = self.tokens.peek().unwrap();
+        let token = self.peek().unwrap();
 
         match &token.kind {
             TokenType::Number(num) => {
@@ -94,7 +94,7 @@ impl Parser {
     fn equality_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
         let mut expr = self.comparison_expr()?;
 
-        while let Some(token) = self.tokens.peek() {
+        while let Some(token) = self.peek() {
             let is_equality = match &token.kind {
                 TokenType::CompOp(op) => op == "==" || op == "!=",
                 _ => false,
@@ -119,7 +119,7 @@ impl Parser {
     fn comparison_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
         let mut expr = self.additive_expr()?;
 
-        while let Some(token) = self.tokens.peek() {
+        while let Some(token) = self.peek() {
             let is_comparison = match &token.kind {
                 TokenType::CompOp(op) => op == "<" || op == "<=" || op == ">" || op == ">=",
                 _ => false,
@@ -144,7 +144,7 @@ impl Parser {
     fn additive_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
         let mut expr = self.multiplicative_expr()?;
 
-        while let Some(token) = self.tokens.peek() {
+        while let Some(token) = self.peek() {
             let is_additive = match &token.kind {
                 TokenType::BinaryOp(op) => *op == '+' || *op == '-',
                 _ => false,
@@ -169,7 +169,7 @@ impl Parser {
     fn multiplicative_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
         let mut expr = self.unary_expr()?;
 
-        while let Some(token) = self.tokens.peek() {
+        while let Some(token) = self.peek() {
             let is_multiplicative = match &token.kind {
                 TokenType::BinaryOp(op) => *op == '*' || *op == '/',
                 _ => false,
@@ -192,7 +192,7 @@ impl Parser {
     }
 
     fn unary_expr(&mut self) -> Result<Expr, InterpreterError<'_>> {
-        if let Some(token) = self.tokens.peek() {
+        if let Some(token) = self.peek() {
             let is_unary = match &token.kind {
                 TokenType::BinaryOp(op) => *op == '+' || *op == '-',
                 _ => false,
