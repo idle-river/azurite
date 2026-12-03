@@ -1,18 +1,18 @@
 use lexer::Token;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-pub enum InterpreterError<'a> {
+pub enum ParserError<'a> {
     IllegalToken(&'a Token, u16),
 }
 
-impl std::fmt::Display for InterpreterError<'_> {
+impl std::fmt::Display for ParserError<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            InterpreterError::IllegalToken(tok, line) => {
+            ParserError::IllegalToken(tok, line) => {
                 write!(f, "[line {}] found illegal token: {}", line, tok.kind)
             }
         }
     }
 }
 
-impl std::error::Error for InterpreterError<'_> {}
+impl std::error::Error for ParserError<'_> {}
