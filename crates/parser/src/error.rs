@@ -1,11 +1,11 @@
 use lexer::Token;
 
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub enum ParserError<'a> {
-    IllegalToken(&'a Token, u16),
+#[derive(Debug, PartialEq, Clone)]
+pub enum ParserError {
+    IllegalToken(Token, u16),
 }
 
-impl std::fmt::Display for ParserError<'_> {
+impl std::fmt::Display for ParserError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ParserError::IllegalToken(tok, line) => {
@@ -15,4 +15,4 @@ impl std::fmt::Display for ParserError<'_> {
     }
 }
 
-impl std::error::Error for ParserError<'_> {}
+impl std::error::Error for ParserError {}

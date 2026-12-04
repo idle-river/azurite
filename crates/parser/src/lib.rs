@@ -24,7 +24,7 @@ impl Parser {
         }
     }
 
-    pub fn produce_ast(&mut self, tokens: Vec<Token>) -> Result<Program, ParserError<'_>> {
+    pub fn produce_ast(&mut self, tokens: Vec<Token>) -> Result<Program, ParserError> {
         self.tokens = tokens.into_iter().peekable();
         let mut statements = Vec::new();
 
@@ -63,11 +63,11 @@ impl Parser {
         token
     }
 
-    fn statement(&mut self) -> Result<Stmt, ParserError<'_>> {
+    fn statement(&mut self) -> Result<Stmt, ParserError> {
         self.equality_expr().map(Stmt::Expr)
     }
 
-    fn primary_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn primary_expr(&mut self) -> Result<Expr, ParserError> {
         let token = self.peek().unwrap();
 
         match &token.kind {
@@ -87,11 +87,11 @@ impl Parser {
                 self.expect(|t| matches!(t.kind, TokenType::RightParen), "')'");
                 Ok(expr)
             }
-            _ => Err(ParserError::IllegalToken(token, token.line)),
+            _ => Err(ParserError::IllegalToken(token.clone(), token.line)),
         }
     }
 
-    fn equality_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn equality_expr(&mut self) -> Result<Expr, ParserError> {
         let mut expr = self.comparison_expr()?;
 
         while let Some(token) = self.peek() {
@@ -116,7 +116,7 @@ impl Parser {
         Ok(expr)
     }
 
-    fn comparison_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn comparison_expr(&mut self) -> Result<Expr, ParserError> {
         let mut expr = self.additive_expr()?;
 
         while let Some(token) = self.peek() {
@@ -141,7 +141,7 @@ impl Parser {
         Ok(expr)
     }
 
-    fn additive_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn additive_expr(&mut self) -> Result<Expr, ParserError> {
         let mut expr = self.multiplicative_expr()?;
 
         while let Some(token) = self.peek() {
@@ -166,7 +166,7 @@ impl Parser {
         Ok(expr)
     }
 
-    fn multiplicative_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn multiplicative_expr(&mut self) -> Result<Expr, ParserError> {
         let mut expr = self.unary_expr()?;
 
         while let Some(token) = self.peek() {
@@ -191,7 +191,7 @@ impl Parser {
         Ok(expr)
     }
 
-    fn unary_expr(&mut self) -> Result<Expr, ParserError<'_>> {
+    fn unary_expr(&mut self) -> Result<Expr, ParserError> {
         if let Some(token) = self.peek() {
             let is_unary = match &token.kind {
                 TokenType::BinaryOp(op) => *op == '+' || *op == '-',
